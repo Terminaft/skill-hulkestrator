@@ -43,7 +43,7 @@ The ids are those of December 2026. When a vendor's model list no longer has one
 Choosing inside a role:
 
 - **plan**: Opus by default. Fable for a `hard` task when its own weekly limit has room.
-- **code**: sol unless there is a reason for Opus: the result depends on visual or wording judgment, the change is a wide refactor that needs the whole codebase in view, or Codex limits are tight.
+- **code**: sol unless there is a reason for Opus: the result depends on visual or wording judgment, the change is a wide refactor that needs the whole codebase in view, or Codex is low on limits. When Claude has less than 30% of its 5-hour or weekly limit left, code always goes to Codex.
 - **tests**: terra for routine coverage of a `simple` or `normal` task, sol when the tests need non-trivial setup or the task is `hard`.
 
 Run only the roles the request needs: a call that asks only for acceptance starts one acceptance worker.

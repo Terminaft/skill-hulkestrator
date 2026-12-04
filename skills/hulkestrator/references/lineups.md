@@ -6,7 +6,7 @@ A line-up names a model and an effort for every role. Offer three or four of the
 
 1. **Recommended** comes first. Build it from the role rules and the effort table in `SKILL.md` for the task's size, using only available vendors. Its label ends with `(рекомендуется)`.
 2. Fill the remaining places with line-ups that differ in a way the user can weigh:
-   - the other code model: Opus when sol is recommended, sol when Opus is;
+   - the other code model: Opus when sol is recommended, sol when Opus is. Leave it out when Claude is low: then code is always on Codex;
    - a lighter one: terra on tests and every effort one step lower;
    - a stronger one: Fable on plan and every effort one step higher where the caps allow.
 
@@ -24,7 +24,7 @@ Write the question and the options in the user's language. Example for a `hard` 
 
 ```text
 Вопрос: Каким составом делать «экран отслеживания посылок»? Задача сложная.
-        Claude: неделя 12%, Fable 23%. Codex: неделя 31%.
+        Осталось. Claude: 5 часов 93%, неделя 88%, Fable 77%. Codex: неделя 69%.
 
 1. Код на sol (рекомендуется)
    план Opus high · код sol xhigh · тесты sol high · приёмка astra high

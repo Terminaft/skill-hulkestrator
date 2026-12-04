@@ -15,7 +15,7 @@ It runs against this machine's Orca and returns sign-in state and usage limits f
 | Claude | `result.claude.activeAccountId` is set | `result.rateLimits.claude`: `session`, `weekly`, and `fableWeekly` for Fable |
 | Codex | `result.codex.activeAccountId` is set or `result.codex.systemDefault.hasAuth` is true | `result.rateLimits.codex`: `session`, `weekly` |
 
-Each limit window has `usedPercent` and `resetDescription`. A window that is `null` does not apply to the plan.
+Each limit window has `usedPercent` and `resetDescription`. Count every limit by what is left: remaining is 100 minus `usedPercent`. `session` is the 5-hour window, `weekly` the 7-day one. A window that is `null` does not apply to the plan.
 
 ## Decide
 
@@ -24,9 +24,13 @@ A vendor is **unavailable** when any of these holds:
 - it is not signed in;
 - its `rateLimits` entry has `status` other than `ok` or a non-null `error`;
 - its CLI is not on `PATH` (`claude`, `codex`);
-- a window that applies to the model is at 90% or more.
+- a window that applies to the model has less than 10% left.
 
-A vendor is **tight** when a window is between 70% and 90%. Keep a tight vendor out of the code role in the recommended line-up when another vendor can take it, and say in the option that it is tight.
+A vendor is **low** when its 5-hour or weekly window has less than 30% left. One low window is enough.
+
+- **Claude is low**: code always goes to Codex. Offer no line-up with code on Opus, even as a non-recommended option. Plan stays on Claude while Claude is available.
+- **Codex is low and Claude is not**: recommend Opus for code and say in the option that Codex is low.
+- **Both are low**: code goes to Codex. Say that both are low and when each resets.
 
 Fable has its own weekly window: Fable can be unavailable while Opus is fine.
 
@@ -43,7 +47,7 @@ claude auth status
 
 ## What to tell the user
 
-Put one line with the numbers into the line-up question, for example: `Claude: неделя 12%, Fable 23%. Codex: неделя 31%.` Name every vendor you excluded and why, with its reset time.
+Put one line with the numbers into the line-up question, for example: `Осталось. Claude: 5 часов 93%, неделя 88%, Fable 77%. Codex: неделя 69%.` Name every vendor you excluded and why, with its reset time.
 
 ## When a required vendor is missing
 
