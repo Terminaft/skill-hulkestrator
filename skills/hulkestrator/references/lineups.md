@@ -7,7 +7,7 @@ A line-up names a model and an effort for every role. Offer three or four of the
 1. **Recommended** comes first. Build it from the role rules and the effort table in `SKILL.md` for the task's size, using only available vendors. Its label ends with `(рекомендуется)`.
 2. Fill the remaining places with line-ups that differ in a way the user can weigh:
    - the other code model: Opus when sol is recommended, sol when Opus is. Leave it out when Claude is low: then code is always on Codex;
-   - a lighter one: terra on tests and every effort one step lower;
+   - a lighter one: terra on tests and every effort one step lower, with the plan never below `medium`;
    - a stronger one: Fable on plan and every effort one step higher where the caps allow.
 
 Do not offer two line-ups that differ only by one effort step in one role. Do not offer a line-up that needs an unavailable vendor, and do not put Claude at `xhigh` into any of them without the permission described in `SKILL.md`.

@@ -64,13 +64,13 @@ Only Claude and Codex are in use. Cursor is a reserve vendor: do not check it, o
 
 The ladder is `low`, `medium`, `high`, `xhigh`. Never use `max` or `ultra`.
 
-A Codex model runs one step above what Claude would get for the same work. Tests and acceptance sit one step below plan and code.
+A Codex model runs one step above what Claude would get for the same work. Tests and acceptance sit one step below code. The plan never runs at `low`: a weak plan costs more in the later stages than it saves.
 
-| Task | Claude: plan, code | Codex: code, plan fallback | Codex: tests, acceptance |
-| --- | --- | --- | --- |
-| `simple` | `low` | `medium` | `low` |
-| `normal` | `medium` | `high` | `medium` |
-| `hard` | `high` | `xhigh` | `high` |
+| Task | Plan: Claude | Plan fallback: astra | Code: Claude | Code: Codex | Tests, acceptance: Codex |
+| --- | --- | --- | --- | --- | --- |
+| `simple` | `medium` | `high` | `low` | `medium` | `low` |
+| `normal` | `high` | `xhigh` | `medium` | `high` | `medium` |
+| `hard` | `high` | `xhigh` | `high` | `xhigh` | `high` |
 
 Claude at `xhigh` needs the user's word:
 
