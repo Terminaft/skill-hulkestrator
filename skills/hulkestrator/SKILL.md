@@ -22,6 +22,15 @@ Use this skill only when the user called it by name. If you got here from a task
 
 Skip step 5 only when the user's call already names a model and effort for every role.
 
+## A plan discussed before the call
+
+The user may talk the task through with you first and call the skill afterwards. What was agreed in that conversation is part of the task, and workers cannot see your chat.
+
+- Once the child worktree exists, write the agreed decisions to `.hulkestrator/agreed.md`: what to build, what was ruled out, and every choice the user made, in their words where possible. Add nothing of your own.
+- The plan stage still runs. Its worker turns the agreed decisions into an implementation plan and does not reopen them; a decision that cannot be implemented comes back as a question.
+- Skip the plan stage only when the user says the plan is ready ("план готов", "без этапа плана"). Then `agreed.md` takes the place of `plan.md` in the later specs, and the line-ups carry no plan role.
+- Point the code and acceptance specs at `agreed.md` as well: acceptance checks the result against what the user agreed to.
+
 ## Complexity
 
 Complexity is a number from 1 to 10. It sets the efforts, the estimates, and the choices inside a role.
@@ -101,7 +110,7 @@ Workers never run in the primary checkout or under the coordinator's own chat.
 
 | Path | Holds | Lifetime |
 | --- | --- | --- |
-| `<childPath>/.hulkestrator/` | `plan.md` and `specs/<role>.md` | Delete the folder when acceptance passes, before the feature is closed. Keep it while a run is unfinished |
+| `<childPath>/.hulkestrator/` | `plan.md`, `agreed.md`, and `specs/<role>.md` | Delete the folder when acceptance passes, before the feature is closed. Keep it while a run is unfinished |
 | `<absolute-git-common-dir>/hulkestrator/<name>.json` | The checkpoint of this run | Delete after the feature is closed |
 | `<absolute-git-common-dir>/hulkestrator/history.jsonl` | One record per finished stage, used for estimates | Keep |
 

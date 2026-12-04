@@ -24,6 +24,7 @@ Copy the limits from the project's instructions verbatim. A worker that never re
 ```text
 Task: write an implementation plan for the request below. Edit no project files and run no builds.
 Request: <the user's task and acceptance criteria, verbatim where possible>.
+Agreed with the user: .hulkestrator/agreed.md. Treat every decision there as fixed. If one cannot be implemented, say so as an open question instead of replacing it. (Drop this line when nothing was agreed beforehand.)
 Plan contents: files to create or change per module, the order of steps, contracts and data shapes, test cases including failure paths, risks, and questions only the user can answer.
 Save the plan to <childPath>/.hulkestrator/plan.md.
 Report (8 lines at most): where the plan is, a summary, open questions.
@@ -32,7 +33,7 @@ Report (8 lines at most): where the plan is, a summary, open questions.
 ## code
 
 ```text
-Task: implement the plan at .hulkestrator/plan.md. The request behind it: <one or two sentences>.
+Task: implement the plan at .hulkestrator/plan.md. The request behind it: <one or two sentences>. Decisions agreed with the user: .hulkestrator/agreed.md, when it exists.
 Scope: <modules or paths you may edit>. Out of scope: <what to leave alone>.
 If the plan is wrong or incomplete, say so in the report instead of improvising a different design.
 Done when: <observable behaviour>, and <build or compile command> passes.
@@ -53,7 +54,7 @@ Report (10 lines at most): commit SHAs, tests added, check result, defects found
 ```text
 Task: decide whether feature <name> meets the request below. Edit nothing.
 Request: <the user's task and acceptance criteria, verbatim where possible>.
-Check: the plan at .hulkestrator/plan.md, the diff of feature/<name> against main, <the project's check command>, the project's conventions in <AGENTS.md or CLAUDE.md>.
+Check: the decisions agreed with the user in .hulkestrator/agreed.md when it exists, the plan at .hulkestrator/plan.md, the diff of feature/<name> against main, <the project's check command>, the project's conventions in <AGENTS.md or CLAUDE.md>.
 Emulator: <run this scenario on the emulator: ... | do not start an emulator or simulator>.
 Verdict: the first line of the report is `accepted` or `rejected`.
 Report (15 lines at most): verdict, commands run with results, numbered defects with file and line. List defects only, not style preferences.
