@@ -8,13 +8,12 @@ Check before every line-up question, not once per session: limits move while wor
 ORCA account list --json
 ```
 
-It runs against this machine's Orca and returns sign-in state and usage limits for every vendor. Never print the output to the chat: it contains account emails.
+It runs against this machine's Orca and returns sign-in state and usage limits for every vendor. Read only Claude and Codex; the other vendors in the output are not in use. Never print the output to the chat: it contains account emails.
 
 | Vendor | Signed in when | Limits in |
 | --- | --- | --- |
 | Claude | `result.claude.activeAccountId` is set | `result.rateLimits.claude`: `session`, `weekly`, and `fableWeekly` for Fable |
 | Codex | `result.codex.activeAccountId` is set or `result.codex.systemDefault.hasAuth` is true | `result.rateLimits.codex`: `session`, `weekly` |
-| Cursor | `result.rateLimits.cursorAuthConfigured` is true | `result.rateLimits.cursor`: `monthly` and `buckets` |
 
 Each limit window has `usedPercent` and `resetDescription`. A window that is `null` does not apply to the plan.
 
@@ -24,7 +23,7 @@ A vendor is **unavailable** when any of these holds:
 
 - it is not signed in;
 - its `rateLimits` entry has `status` other than `ok` or a non-null `error`;
-- its CLI is not on `PATH` (`claude`, `codex`, `cursor-agent`);
+- its CLI is not on `PATH` (`claude`, `codex`);
 - a window that applies to the model is at 90% or more.
 
 A vendor is **tight** when a window is between 70% and 90%. Keep a tight vendor out of the code role in the recommended line-up when another vendor can take it, and say in the option that it is tight.
@@ -40,15 +39,16 @@ Field names can change between Orca versions: read what the output actually has.
 ```text
 codex login status
 claude auth status
-cursor-agent status
 ```
 
 ## What to tell the user
 
-Put one line with the numbers into the line-up question, for example: `Claude: неделя 12%, Fable 23%. Codex: неделя 31%. Cursor: месяц 0%.` Name every vendor you excluded and why, with its reset time.
+Put one line with the numbers into the line-up question, for example: `Claude: неделя 12%, Fable 23%. Codex: неделя 31%.` Name every vendor you excluded and why, with its reset time.
 
 ## When a required vendor is missing
 
 - **No Claude**: plan goes to astra. Code goes to sol.
 - **No Codex**: tests and acceptance have no model under these rules. Say so and ask whether to run them on Claude or wait for the reset; do not decide alone.
-- **No Cursor**: drop the Cursor alternative and say it was dropped.
+- **Neither**: start nothing. Report both reset times.
+
+Do not reach for a reserve vendor to fill a gap. Mention that Cursor is in reserve and let the user decide.

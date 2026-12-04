@@ -37,7 +37,6 @@ Skip step 4 only when the user's call already names a model and effort for every
 | terra | `codex` | `gpt-6.1-terra` |
 | Opus | `claude` | `claude-opus-5-5` |
 | Fable | `claude` | `claude-fable-5-2` |
-| Opus in Cursor | `cursor` | `claude-opus-5-5-<effort>` |
 
 The ids are those of December 2026. When a vendor's model list no longer has one, take the newest model of the same family and say which one you took.
 
@@ -48,6 +47,8 @@ Choosing inside a role:
 - **tests**: terra for routine coverage of a `simple` or `normal` task, sol when the tests need non-trivial setup or the task is `hard`.
 
 Run only the roles the request needs: a call that asks only for acceptance starts one acceptance worker.
+
+Only Claude and Codex are in use. Cursor is a reserve vendor: do not check it, offer it, or start workers on it unless the user asks for Cursor in the call. The rules for that case are in [lineups.md](references/lineups.md).
 
 ## Effort
 
@@ -61,7 +62,7 @@ A Codex model runs one step above what Claude would get for the same work. Tests
 | `normal` | `medium` | `high` | `medium` |
 | `hard` | `high` | `xhigh` | `high` |
 
-Claude at `xhigh` needs the user's word, including Claude models run through Cursor:
+Claude at `xhigh` needs the user's word:
 
 - The user asked for it in this call: use it without asking again.
 - You believe the task cannot be done well otherwise: before the line-up question, ask one separate yes-or-no question, "Разрешаешь использовать Claude на эффорте xhigh?", with one sentence on why. Only after a yes may a line-up contain it.
@@ -84,7 +85,7 @@ Read the Orca guide once per session with `orca skills get orchestration` and fo
 ORCA orchestration worker-start --environment local --agent <agent> --model <model> --effort <effort> --worktree "id:<repoId>::<childPath>" --task-title "<role>: <feature>" --spec-file <file>
 ```
 
-`ORCA` is the resolved executable, not a literal command. A Cursor model id already carries its effort, so pick the id for the chosen effort and leave `--effort` out. Write each spec with the file tool to `<absolute-git-common-dir>/hulkestrator/<name>/<role>.md`, outside tracked files, from the templates in [specs.md](references/specs.md). After starting a worker, end your turn: Orca wakes you when it reports.
+`ORCA` is the resolved executable, not a literal command. Write each spec with the file tool to `<absolute-git-common-dir>/hulkestrator/<name>/<role>.md`, outside tracked files, from the templates in [specs.md](references/specs.md). After starting a worker, end your turn: Orca wakes you when it reports.
 
 ## Stages
 
