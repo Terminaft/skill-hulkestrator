@@ -21,7 +21,7 @@ At the start of every call, look for a checkpoint of the named feature. If one e
 
 A worker that gives no feedback for 15 minutes gets a ping. Feedback is any message from it: a report, a question, an answer to a ping.
 
-1. After starting a worker or sending it a message, set one 15-minute timer. In Claude Code run `sleep 900` as a background shell command; it wakes you when it ends. Keep one timer at a time. A client with no background wake has no timer: do step 2 whenever you are woken or the user writes, if 15 minutes have passed.
+1. After starting a worker or sending it a message, set one 15-minute timer. In Claude Code run `sleep 900` as a background shell command; it wakes you when it ends. Keep one timer at a time: when the worker reports before the timer ends, stop that background command. A timer that fires after its worker already reported is stale: end the turn without posting or checking anything. A client with no background wake has no timer: do step 2 whenever you are woken or the user writes, if 15 minutes have passed.
 2. When the timer wakes you and that worker sent nothing since the last one, run `ORCA orchestration worker-show --dispatch <dispatch_id> --json`:
    - `observation.agentWait` is set: the worker is parked on a prompt only a human can answer. Bring that prompt to the user in your chat at once.
    - otherwise send a ping and set the timer again:
