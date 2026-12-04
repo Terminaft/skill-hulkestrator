@@ -301,7 +301,7 @@ def cmd_history(args):
                     continue
     groups = {}
     for row in rows:
-        if args.size and row.get("size") != args.size:
+        if args.complexity and band(row.get("complexity")) != band(args.complexity):
             continue
         key = (row.get("role"), row.get("model"), row.get("effort"))
         groups.setdefault(key, []).append(row)
@@ -313,7 +313,17 @@ def cmd_history(args):
             if values:
                 entry[field] = round(statistics.median(values), 1)
         out.append(entry)
-    return {"size": args.size, "stages": out, "note": "medians; limit fields are percent of the window spent"}
+    return {"complexity_band": band(args.complexity), "stages": out,
+            "note": "medians over runs in the same complexity band; limit fields are percent of the window spent"}
+
+
+def band(complexity):
+    if not isinstance(complexity, (int, float)):
+        return None
+    for top, name in ((3, "1-3"), (6, "4-6"), (8, "7-8"), (10, "9-10")):
+        if complexity <= top:
+            return name
+    return "9-10"
 
 
 def main():
@@ -334,7 +344,7 @@ def main():
     rec.add_argument("--json", required=True)
     hist = sub.add_parser("history", help="median time, tokens and limit cost per stage")
     hist.add_argument("--file", required=True)
-    hist.add_argument("--size", choices=["simple", "normal", "hard"])
+    hist.add_argument("--complexity", type=int, choices=range(1, 11), metavar="1-10")
     args = parser.parse_args()
     result = {"limits": cmd_limits, "models": cmd_models, "usage": cmd_usage, "pace": cmd_pace,
               "record": cmd_record, "history": cmd_history}[args.cmd](args)

@@ -8,7 +8,7 @@ Keep one file at `<absolute-git-common-dir>/hulkestrator/<name>.json` and rewrit
 
 Record:
 
-- the feature name, the task text, the task size, the repository and worktree IDs, the child path;
+- the feature name, the task text, the complexity and who set it, the repository and worktree IDs, the child path;
 - the chosen line-up, the answers to the Claude `xhigh` and emulator questions, every other question with its answer;
 - the estimates given to the user: minutes per stage and the expected finish time;
 - per stage: status, dispatch ID, agent, model, effort, start and end time, percent left in each limit window before and after, tokens;
@@ -90,7 +90,7 @@ The command lists every agent session that ran in the worktree with its model an
 Add the number of fix rounds and the percent left now. Then write one history record per stage:
 
 ```text
-HULK record --file <absolute-git-common-dir>/hulkestrator/history.jsonl --json '{"feature":"<name>","size":"hard","role":"code","model":"gpt-6.2-sol","effort":"xhigh","minutes":48,"tokens":9100000,"codex_week":3}'
+HULK record --file <absolute-git-common-dir>/hulkestrator/history.jsonl --json '{"feature":"<name>","complexity":8,"role":"code","model":"gpt-6.2-sol","effort":"xhigh","minutes":48,"tokens":9100000,"codex_week":3}'
 ```
 
 The limit fields are `claude_5h`, `claude_week`, and `codex_week`, in percent of the window spent. Leave out a field you could not measure.

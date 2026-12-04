@@ -4,7 +4,7 @@ A line-up names a model and an effort for every role. Offer three or four of the
 
 ## Build the options
 
-1. **Recommended** comes first. Build it from the role rules and the effort table in `SKILL.md` for the task's size, using only available vendors. Its label ends with `(рекомендуется)`.
+1. **Recommended** comes first. Build it from the role rules and the effort table in `SKILL.md` for the task's complexity, using only available vendors. Its label ends with `(рекомендуется)`.
 2. Fill the remaining places with line-ups that differ in a way the user can weigh:
    - the other code model: Opus when sol is recommended, sol when Opus is. Leave it out when Claude is low: then code is always on Codex;
    - a lighter one: terra on tests and every effort one step lower, with the plan never below `medium`;
@@ -19,24 +19,27 @@ Give every option an approximate duration and an approximate limit cost.
 **Source.** Ask the history first:
 
 ```text
-python3 <skill-dir>/scripts/hulk.py history --file <absolute-git-common-dir>/hulkestrator/history.jsonl --size <size>
+python3 <skill-dir>/scripts/hulk.py history --file <absolute-git-common-dir>/hulkestrator/history.jsonl --complexity <1-10>
 ```
 
-It returns the median minutes, tokens, and percent of each limit window spent per role, model, and effort in this repository. Use a median that rests on at least three runs. For a stage without one, use the starting values below for time and say that the limit cost is not measured yet instead of inventing a number.
+It returns the median minutes, tokens, and percent of each limit window spent per role, model, and effort in this repository, taken from runs in the same complexity band (1-3, 4-6, 7-8, 9-10). Use a median that rests on at least three runs. For a stage without one, use the starting values below for time and say that the limit cost is not measured yet instead of inventing a number.
 
 Starting values, minutes per stage:
 
-| Task | plan | code | tests | acceptance |
-| --- | --- | --- | --- | --- |
-| `simple` | 5 | 10 | 10 | 10 |
-| `normal` | 10 | 30 | 20 | 15 |
-| `hard` | 20 | 75 | 35 | 25 |
+| Complexity | plan | code | tests | acceptance | fix rounds |
+| --- | --- | --- | --- | --- | --- |
+| 1-3 | 5 | 10 | 10 | 10 | 0 |
+| 4-6 | 10 | 30 | 20 | 15 | 1 |
+| 7-8 | 20 | 75 | 35 | 25 | 2 |
+| 9-10 | 30 | 120 | 50 | 35 | 2 |
+
+Inside a band, lean toward the lower or the upper neighbour: a 4 takes less than a 6.
 
 **How to count time.**
 
 - Agents work around the clock without breaks. The estimate is elapsed time from start to finish, given as a duration and a clock time: "≈2 ч 10 мин, финиш ≈03:40". Never convert it into working days, shifts, or person-hours.
 - Stages in one worktree run one after another: add them up. Workers that run in parallel count as the longest of them, not the sum.
-- Add one fix round for a `normal` task and two for a `hard` one. A round is half of the code time plus half of the acceptance time.
+- Add the fix rounds from the table. A round is half of the code time plus half of the acceptance time.
 - Add the emulator run to acceptance when the user is likely to ask for it.
 
 **How to count limits.** Add the history medians per window and compare with what is left. When the sum would take a window below 30% left, say so in that option; when it would take it below 10%, do not recommend that option.
@@ -45,14 +48,14 @@ Starting values, minutes per stage:
 
 Use the client's question dialog. In Claude Code that is `AskUserQuestion`. In Codex it is `request_user_input`, which exists only in Plan mode; in other modes, and in any client without a dialog, print the options as a numbered list and end your turn.
 
-- **Question**: what is being chosen, the task size you assumed, and the percent left from `availability.md`.
+- **Question**: what is being chosen, the complexity and whether the user gave it or you estimated it, and the percent left from `availability.md`.
 - **Label**: two or three words for what sets the line-up apart, then the badge.
 - **Description**: the whole line-up on one line, the estimate on the next, then one short reason to pick it.
 
-Write the question and the options in the user's language. Example for a `hard` task:
+Write the question and the options in the user's language. Example for complexity 8:
 
 ```text
-Вопрос: Каким составом делать «экран отслеживания посылок»? Задача сложная.
+Вопрос: Каким составом делать «экран отслеживания посылок»? Сложность 8 из 10 (моя оценка).
         Осталось. Claude: 5 часов 78%, неделя 86%, Fable 73%. Codex: неделя 68%.
 
 1. Код на sol (рекомендуется)
@@ -73,7 +76,7 @@ Write the question and the options in the user's language. Example for a `hard` 
    Быстрее и дешевле, если задача окажется проще.
 ```
 
-The user may answer with their own mix. Apply it as given, except for Claude at `xhigh` without permission and for `max` or `ultra`: say why those are not used and ask again.
+The user may answer with their own mix or another complexity. For a new complexity, rebuild the line-ups and ask once more. Apply a mix as given, except for Claude at `xhigh` without permission and for `max` or `ultra`: say why those are not used and ask again.
 
 ## The emulator question
 
@@ -81,7 +84,7 @@ When the project is an app and checking the result means seeing it run on a devi
 
 ## After the answer
 
-Repeat the chosen line-up, its estimate, and the emulator answer in one line, save them to the checkpoint, and start the first stage. Keep the choice for the whole run: ask again only when a vendor becomes unavailable or the user changes their mind.
+Repeat the complexity, the chosen line-up, its estimate, and the emulator answer in one line, save them to the checkpoint, and start the first stage. Keep the choice for the whole run: ask again only when a vendor becomes unavailable or the user changes their mind.
 
 ## Cursor in reserve
 

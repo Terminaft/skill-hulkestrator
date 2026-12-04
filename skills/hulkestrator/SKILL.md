@@ -13,7 +13,7 @@ Use this skill only when the user called it by name. If you got here from a task
 ## Flow
 
 1. Look for an unfinished run of this feature and resume it: read [run.md](references/run.md).
-2. Size the task as `simple`, `normal`, or `hard`.
+2. Set the task's complexity from 1 to 10 (see "Complexity").
 3. Check which vendors can be used right now: read [availability.md](references/availability.md).
 4. If you believe the task cannot be done well without Claude at `xhigh`, ask for permission first (see "Effort").
 5. Offer the line-ups with estimates and wait for the user's choice: read [lineups.md](references/lineups.md).
@@ -22,11 +22,21 @@ Use this skill only when the user called it by name. If you got here from a task
 
 Skip step 5 only when the user's call already names a model and effort for every role.
 
-Task size:
+## Complexity
 
-- `simple`: one module, a handful of files, no new contract.
-- `normal`: one feature area, several files, patterns the project already has.
-- `hard`: several modules or a shared layer, a new contract, schema, navigation or DI change, concurrency, or requirements that are not settled.
+Complexity is a number from 1 to 10. It sets the efforts, the estimates, and the choices inside a role.
+
+- The call names it ("сложность 7", "complexity 7"): use that number and do not re-estimate. If it looks off by three or more, say so in one line in the line-up question and still use the user's number.
+- The call does not name it: estimate it yourself and show it in the line-up question, where the user can correct it.
+
+| Complexity | What the task looks like |
+| --- | --- |
+| 1-2 | A wording, a constant, a change in one file |
+| 3 | A small change inside one module, no new contract |
+| 4-5 | A feature in one area that follows patterns the project already has |
+| 6 | A feature across two modules, or one new contract |
+| 7-8 | Several modules or a shared layer; a new contract, schema, navigation or DI change |
+| 9-10 | A change of architecture, concurrency, a data migration, or requirements that are not settled |
 
 ## Helper script
 
@@ -52,9 +62,9 @@ If the script cannot read the catalog, or a start fails on an alias, use the id 
 
 Choosing inside a role:
 
-- **plan**: Opus by default. Fable for a `hard` task when Fable is not low.
+- **plan**: Opus by default. Fable at complexity 8 and above when Fable is not low.
 - **code**: sol unless there is a reason for Opus: the result depends on visual or wording judgment, the change is a wide refactor that needs the whole codebase in view, or Codex is low on limits. When Claude has less than 30% of its 5-hour or weekly limit left, code always goes to Codex.
-- **tests**: terra for routine coverage of a `simple` or `normal` task, sol when the tests need non-trivial setup or the task is `hard`.
+- **tests**: terra for routine coverage up to complexity 6, sol when the tests need non-trivial setup or complexity is 7 and above.
 
 Run only the roles the request needs: a call that asks only for acceptance starts one acceptance worker. The tests stage runs only when the run changes code; a change to documentation or resources alone goes from code to acceptance.
 
@@ -66,16 +76,16 @@ The ladder is `low`, `medium`, `high`, `xhigh`. Never use `max` or `ultra`.
 
 A Codex model runs one step above what Claude would get for the same work. Tests and acceptance sit one step below code. The plan never runs at `low`: a weak plan costs more in the later stages than it saves.
 
-| Task | Plan: Claude | Plan fallback: astra | Code: Claude | Code: Codex | Tests, acceptance: Codex |
+| Complexity | Plan: Claude | Plan fallback: astra | Code: Claude | Code: Codex | Tests, acceptance: Codex |
 | --- | --- | --- | --- | --- | --- |
-| `simple` | `medium` | `high` | `low` | `medium` | `low` |
-| `normal` | `high` | `xhigh` | `medium` | `high` | `medium` |
-| `hard` | `high` | `xhigh` | `high` | `xhigh` | `high` |
+| 1-3 | `medium` | `high` | `low` | `medium` | `low` |
+| 4-6 | `high` | `xhigh` | `medium` | `high` | `medium` |
+| 7-10 | `high` | `xhigh` | `high` | `xhigh` | `high` |
 
 Claude at `xhigh` needs the user's word:
 
 - The user asked for it in this call: use it without asking again.
-- You believe the task cannot be done well otherwise: before the line-up question, ask one separate yes-or-no question, "Разрешаешь использовать Claude на эффорте xhigh?", with one sentence on why. Only after a yes may a line-up contain it.
+- You believe the task cannot be done well otherwise, which is worth considering only at complexity 9-10: before the line-up question, ask one separate yes-or-no question, "Разрешаешь использовать Claude на эффорте xhigh?", with one sentence on why. Only after a yes may a line-up contain it.
 - In every other case Claude stops at `high`.
 
 With Claude at `xhigh`, Codex stays at `xhigh`: there is no step above it to use.
