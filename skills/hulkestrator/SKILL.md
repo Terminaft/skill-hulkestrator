@@ -1,6 +1,6 @@
 ---
 name: hulkestrator
-description: Explicit-only skill. Run it only when the user invokes it by name ($hulkestrator, /hulkestrator, "hulkestrator", "халкестратор"); never select it from a task description alone. Orchestrates a task through visible Orca workers - plan, code, tests, acceptance - after checking which vendors and limits are available and letting the user pick one of several model and effort line-ups.
+description: Explicit-only skill. Run it only when the user invokes it by name ($hulkestrator, /hulkestrator, "hulkestrator", "халкестратор"); never select it from a task description alone. Orchestrates a task through visible Orca workers - plan, code, tests, acceptance - after checking which vendors and limits are available and letting the user pick one of several model and effort line-ups with time and limit estimates.
 disable-model-invocation: true
 ---
 
@@ -12,14 +12,25 @@ Use this skill only when the user called it by name. If you got here from a task
 
 ## Flow
 
-1. Size the task as `simple`, `normal`, or `hard`. This sets the efforts below.
-2. Check which vendors can be used right now: read [availability.md](references/availability.md).
-3. If you believe the task cannot be done well without Claude at `xhigh`, ask for permission first (see "Effort").
-4. Offer the line-ups and wait for the user's choice: read [lineups.md](references/lineups.md).
-5. Create the child worktree and run the stages.
-6. Close the feature through `feature-flow`.
+1. Look for an unfinished run of this feature and resume it: read [run.md](references/run.md).
+2. Size the task as `simple`, `normal`, or `hard`.
+3. Check which vendors can be used right now: read [availability.md](references/availability.md).
+4. If you believe the task cannot be done well without Claude at `xhigh`, ask for permission first (see "Effort").
+5. Offer the line-ups with estimates and wait for the user's choice: read [lineups.md](references/lineups.md).
+6. Create the child worktree and run the stages, following [run.md](references/run.md) for the checkpoint, progress lines, silent workers, and token economy.
+7. Close the feature through `feature-flow` and give the usage report.
 
-Skip step 4 only when the user's call already names a model and effort for every role.
+Skip step 5 only when the user's call already names a model and effort for every role.
+
+Task size:
+
+- `simple`: one module, a handful of files, no new contract.
+- `normal`: one feature area, several files, patterns the project already has.
+- `hard`: several modules or a shared layer, a new contract, schema, navigation or DI change, concurrency, or requirements that are not settled.
+
+## Helper script
+
+`scripts/hulk.py` in this skill's folder reads limits, resolves the latest models, counts tokens, and keeps the run history. Run it as `python3 <skill-dir>/scripts/hulk.py <command>`; each command prints one JSON object. Use it instead of reading raw Orca output, which contains account emails.
 
 ## Roles and models
 
@@ -30,25 +41,24 @@ Skip step 4 only when the user's call already names a model and effort for every
 | tests | Adds or updates tests, runs the project's checks, commits | sol or terra |
 | acceptance | Checks the result against the task and edits nothing | astra |
 
-| Name | Agent | Model id |
-| --- | --- | --- |
-| sol | `codex` | `gpt-6.2-sol` |
-| astra | `codex` | `gpt-6.2-astra` |
-| terra | `codex` | `gpt-6.1-terra` |
-| Opus | `claude` | `claude-opus-5-5` |
-| Fable | `claude` | `claude-fable-5-2` |
+Always use the newest model of each family. `hulk.py models` returns the ids to pass as `--model`:
 
-The ids are those of December 2026. When a vendor's model list no longer has one, take the newest model of the same family and say which one you took.
+| Name | Agent | How the newest is found | Id in December 2026 |
+| --- | --- | --- | --- |
+| sol, astra, terra | `codex` | highest version in the Codex model catalog | `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-terra` |
+| Opus, Fable | `claude` | the aliases `opus` and `fable`, which Claude Code resolves itself | `claude-opus-5-5`, `claude-fable-5-2` |
+
+If the script cannot read the catalog, or a start fails on an alias, use the id from the last column and say so.
 
 Choosing inside a role:
 
-- **plan**: Opus by default. Fable for a `hard` task when its own weekly limit has room.
+- **plan**: Opus by default. Fable for a `hard` task when Fable is not low.
 - **code**: sol unless there is a reason for Opus: the result depends on visual or wording judgment, the change is a wide refactor that needs the whole codebase in view, or Codex is low on limits. When Claude has less than 30% of its 5-hour or weekly limit left, code always goes to Codex.
 - **tests**: terra for routine coverage of a `simple` or `normal` task, sol when the tests need non-trivial setup or the task is `hard`.
 
-Run only the roles the request needs: a call that asks only for acceptance starts one acceptance worker.
+Run only the roles the request needs: a call that asks only for acceptance starts one acceptance worker. The tests stage runs only when the run changes code; a change to documentation or resources alone goes from code to acceptance.
 
-Only Claude and Codex are in use. Cursor is a reserve vendor: do not check it, offer it, or start workers on it unless the user asks for Cursor in the call. The rules for that case are in [lineups.md](references/lineups.md).
+Only Claude and Codex are in use. Cursor is a reserve vendor: do not check it, offer it, or start workers on it unless the user asks for Cursor in the call. The rules for that case are in [lineups.md](references/lineups.md). Do not switch accounts with `orca account select` when a limit runs out.
 
 ## Effort
 
@@ -77,24 +87,34 @@ Workers never run in the primary checkout or under the coordinator's own chat.
 1. Use the `feature-flow` skill to create the `feature/<name>` child worktree. When you are already inside the feature's child, use that one. Without `feature-flow`, create the child through Orca the way that skill describes: branch `feature/<name>`, parent is the primary checkout.
 2. Start every worker in that child with `--worktree "id:<repoId>::<childPath>"`, taking the real ID from `worktree list`.
 
+## Working files
+
+| Path | Holds | Lifetime |
+| --- | --- | --- |
+| `<childPath>/.hulkestrator/` | `plan.md` and `specs/<role>.md` | Delete the folder when acceptance passes, before the feature is closed. Keep it while a run is unfinished |
+| `<absolute-git-common-dir>/hulkestrator/<name>.json` | The checkpoint of this run | Delete after the feature is closed |
+| `<absolute-git-common-dir>/hulkestrator/history.jsonl` | One record per finished stage, used for estimates | Keep |
+
+Before the first worker, add the line `.hulkestrator/` to `<absolute-git-common-dir>/info/exclude` when it is not there, so the folder never reaches a commit. Do not edit the project's `.gitignore` for it. If the user asks to keep the plan, copy `plan.md` to the place they name before deleting the folder.
+
 ## Start a worker
 
 Read the Orca guide once per session with `orca skills get orchestration` and follow it for command syntax, wake-ups, and failures. Use the `orchestration` skill instead when it is installed. The command for each stage:
 
 ```text
-ORCA orchestration worker-start --environment local --agent <agent> --model <model> --effort <effort> --worktree "id:<repoId>::<childPath>" --task-title "<role>: <feature>" --spec-file <file>
+ORCA orchestration worker-start --environment local --agent <agent> --model <model> --effort <effort> --worktree "id:<repoId>::<childPath>" --task-title "<role>: <feature>" --spec-file <childPath>/.hulkestrator/specs/<role>.md
 ```
 
-`ORCA` is the resolved executable, not a literal command. Write each spec with the file tool to `<absolute-git-common-dir>/hulkestrator/<name>/<role>.md`, outside tracked files, from the templates in [specs.md](references/specs.md). After starting a worker, end your turn: Orca wakes you when it reports.
+`ORCA` is the resolved executable, not a literal command. Write each spec with the file tool from the templates in [specs.md](references/specs.md). After starting a worker, set the silence timer from [run.md](references/run.md) and end your turn: Orca wakes you when the worker reports.
 
 ## Stages
 
 Run the stages in order, one worker at a time, because they share one worktree and one machine.
 
-1. **plan**: reads the task and the code and writes the plan to `<absolute-git-common-dir>/hulkestrator/<name>/plan.md`. Give the user a summary of three to five lines and go on. Stop here only when the plan raises a question that only the user can answer.
+1. **plan**: reads the task and the code and writes `.hulkestrator/plan.md`. Give the user a summary of three to five lines and go on. Stop here only when the plan raises a question that only the user can answer.
 2. **code**: implements the plan and commits on `feature/<name>`.
 3. **tests**: covers the new behaviour, runs the project's check command, fixes test failures it caused, and commits. A defect in the implementation is reported, not patched around.
-4. **acceptance**: reads the task, the plan, and the diff against `main`, runs the checks and the affected scenario, and returns `accepted` or a numbered list of defects.
+4. **acceptance**: reads the task, the plan, and the diff against `main`, runs the checks and the affected scenario, and returns `accepted` or a numbered list of defects. It runs the app on an emulator or simulator only when the user said yes to that question.
 
 When tests or acceptance reports defects, send them to the worker that owns the code with `orchestration send --to dispatch:<dispatch_id>`, then send the result back to the same acceptance worker for a recheck. Do not start a new worker for a fix and do not fix it yourself. After three rejected rounds, stop and show the user the open defects.
 
@@ -104,12 +124,20 @@ Once acceptance returns `accepted`, close the feature with `feature-flow`: merge
 
 Split a stage across several workers only when the user asks. Then give each worker its own child worktree and keep to the project's limit on parallel heavy builds.
 
+## Questions go through the parent chat
+
+Every question to the user is asked in your chat, and the answer is given there.
+
+- A worker never waits for the user in its own chat. It asks you with `orchestration ask`. Answer with `orchestration reply` when the answer follows from the task or the project's instructions; otherwise ask the user in your chat first, then reply.
+- Use the client's question dialog for anything with a fixed set of answers.
+- Write each question and its answer into the checkpoint, so a resumed run does not ask again.
+
 ## Keep the main chat short
 
-- Report a stage only when it is complete, in one or two lines: what was done, the commit, the check result.
+- Post the progress line from [run.md](references/run.md) when a stage ends and on each timer wake: stages in a few words, time left, finish time.
+- Report a finished stage in one or two lines: what was done, the commit, the check result.
 - Do not paste specs, worker output, or diffs into the chat. The user reads those in the worker's own chat.
 - Keep specs and requested reports short: every extra paragraph is paid for by each worker.
-- Do not poll workers or read their terminals while they work.
 
 ## Never
 
@@ -118,3 +146,4 @@ Split a stage across several workers only when the user asks. Then give each wor
 - Start a stage on a model or effort the user did not choose.
 - Let a worker push, merge into `main`, or deploy. Publication stays with the coordinator and the user's choice.
 - Mark a stage done on a report that lists a failure.
+- Poll workers with `orchestration check --wait` or a watch script. The silence timer is the only clock.

@@ -5,40 +5,35 @@ Check before every line-up question, not once per session: limits move while wor
 ## One command
 
 ```text
-ORCA account list --json
+python3 <skill-dir>/scripts/hulk.py limits
 ```
 
-It runs against this machine's Orca and returns sign-in state and usage limits for every vendor. Read only Claude and Codex; the other vendors in the output are not in use. Never print the output to the chat: it contains account emails.
+It reads `orca account list --json` on this machine and returns, for `claude`, `fable`, and `codex`, a `state`, the `reason`, and the percent **left** in each window with its reset time. `left_line` is a ready one-line summary. Do not run the Orca command yourself to print it: its output contains account emails.
 
-| Vendor | Signed in when | Limits in |
-| --- | --- | --- |
-| Claude | `result.claude.activeAccountId` is set | `result.rateLimits.claude`: `session`, `weekly`, and `fableWeekly` for Fable |
-| Codex | `result.codex.activeAccountId` is set or `result.codex.systemDefault.hasAuth` is true | `result.rateLimits.codex`: `session`, `weekly` |
+Every limit is counted by what is left, not by what is used. `5h` is the 5-hour window, `week` the 7-day one. A window that is `null` does not apply to the plan.
 
-Each limit window has `usedPercent` and `resetDescription`. Count every limit by what is left: remaining is 100 minus `usedPercent`. `session` is the 5-hour window, `weekly` the 7-day one. A window that is `null` does not apply to the plan.
+## States
 
-## Decide
+| State | Means |
+| --- | --- |
+| `ok` | Signed in, CLI on `PATH`, 30% or more left in every window |
+| `low` | Less than 30% left in the 5-hour or the weekly window. One low window is enough |
+| `unavailable` | Not signed in, Orca reports an error, the CLI is missing, or a window has less than 10% left |
+| `unknown` | Signed in, but Orca returned no limit data |
 
-A vendor is **unavailable** when any of these holds:
-
-- it is not signed in;
-- its `rateLimits` entry has `status` other than `ok` or a non-null `error`;
-- its CLI is not on `PATH` (`claude`, `codex`);
-- a window that applies to the model has less than 10% left.
-
-A vendor is **low** when its 5-hour or weekly window has less than 30% left. One low window is enough.
+What follows from them:
 
 - **Claude is low**: code always goes to Codex. Offer no line-up with code on Opus, even as a non-recommended option. Plan stays on Claude while Claude is available.
 - **Codex is low and Claude is not**: recommend Opus for code and say in the option that Codex is low.
 - **Both are low**: code goes to Codex. Say that both are low and when each resets.
+- **Fable is low or unavailable**: plan goes to Opus. Fable has its own weekly window and can be low while Opus is fine.
+- **`unknown`**: treat the vendor as available and say that its limits could not be read.
 
-Fable has its own weekly window: Fable can be unavailable while Opus is fine.
-
-Codex may show `extraUsage.enabled` with a balance. That is paid credit beyond the plan. Do not count on it: treat the limit as reached, and mention that paid credits exist.
+Codex may report `paid_credits: true`. That is paid credit beyond the plan. Do not count on it: treat the limit as reached, and mention that paid credits exist.
 
 ## When the command does not answer
 
-Field names can change between Orca versions: read what the output actually has. If the command fails or gives no limits, fall back to sign-in checks and say that limits are unknown:
+If the script fails, fall back to sign-in checks and say that limits are unknown:
 
 ```text
 codex login status
@@ -47,7 +42,7 @@ claude auth status
 
 ## What to tell the user
 
-Put one line with the numbers into the line-up question, for example: `Осталось. Claude: 5 часов 93%, неделя 88%, Fable 77%. Codex: неделя 69%.` Name every vendor you excluded and why, with its reset time.
+Put the percent left into the line-up question, in the user's language, for example: `Осталось. Claude: 5 часов 78%, неделя 86%, Fable 73%. Codex: неделя 68%.` Name every vendor you excluded and why, with its reset time.
 
 ## When a required vendor is missing
 
@@ -55,4 +50,4 @@ Put one line with the numbers into the line-up question, for example: `Оста�
 - **No Codex**: tests and acceptance have no model under these rules. Say so and ask whether to run them on Claude or wait for the reset; do not decide alone.
 - **Neither**: start nothing. Report both reset times.
 
-Do not reach for a reserve vendor to fill a gap. Mention that Cursor is in reserve and let the user decide.
+Do not reach for a reserve vendor or another account to fill a gap. Mention that Cursor is in reserve and let the user decide.
