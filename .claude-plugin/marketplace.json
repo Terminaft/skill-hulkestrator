@@ -1,0 +1,14 @@
+{
+  "name": "hulkestrator",
+  "owner": {
+    "name": "Terminaft"
+  },
+  "description": "Orca orchestration skill for Codex and Claude Code.",
+  "plugins": [
+    {
+      "name": "hulkestrator",
+      "source": "./",
+      "description": "Explicit-only Orca orchestration: plan, code, tests and acceptance run as visible workers, with a choice of model and effort line-ups."
+    }
+  ]
+}
