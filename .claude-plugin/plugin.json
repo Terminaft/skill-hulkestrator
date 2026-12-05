@@ -1,6 +1,6 @@
 {
   "name": "hulkestrator",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Orca orchestration on the user's call: plan, code, tests and acceptance run as visible workers, with a choice of model and effort line-ups.",
   "author": {
     "name": "Terminaft"

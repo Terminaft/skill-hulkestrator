@@ -33,15 +33,23 @@ A worker that gives no feedback for 15 minutes gets a ping. Feedback is any mess
      A busy worker gets the message when its current turn ends, so an answer can take a while.
 3. Two timers in a row with no feedback, about 30 to 40 minutes: tell the user the stage, the liveness verdict from `worker-show`, and the last lines from `worker-read --dispatch <dispatch_id> --limit 5`. Do not stop or restart the worker on your own; silence alone proves nothing.
 
-## Progress line
+## Progress list
 
-Post one line when a stage ends and on each timer wake, in the user's language:
+Post the progress list when a stage ends and on each timer wake. Write it as a Markdown list, one stage per item, followed by one line with the time left. The source of the example:
 
-```text
-plan ✓ · code ✓ · tests ⏳ 12 min · acceptance — ≈35 min left, done by ≈03:40
+```markdown
+- ✅ **Plan** — 9 min
+- ⏳ **Code** — 3 min of ≈75
+- ⬜ **Tests** — ≈35 min
+- ⬜ **Acceptance** — ≈25 min
+
+≈3 h 50 min left, done by ≈19:50
 ```
 
-- Name every stage of the run in order with its mark: done, running with minutes so far, or waiting.
+- Send it as plain Markdown so the chat renders a list. Do not put it in a code block and do not join the stages into one line.
+- Write the stage names and every other word in the user's language, each stage name capitalized and in bold.
+- List every stage of the run in order. A finished stage shows the time it took; the running one shows the minutes so far and its estimate; a waiting one shows its estimate.
+- Marks: ✅ finished, ⏳ running, ⬜ waiting, 🔁 back in a fix round, with the round number after the name.
 - Time left is the sum of the estimates for the unfinished stages, less the time the running stage has already taken, plus the fix rounds still expected. When a stage has outrun its estimate, add half of the estimate again and say that it is running long.
 - Agents work around the clock. Give time as a duration and a clock time, never as working days or shifts. Stages in one worktree run one after another, so their times add up; workers that run in parallel count as the longest of them.
 
@@ -59,7 +67,7 @@ When it returns `"economy": true`, switch economy mode on and tell the user in o
 
 In economy mode:
 
-- post the progress line only when a stage ends, and nothing else;
+- post the progress list only when a stage ends, and nothing else;
 - read only the worker's report: no plan, no diff, no `worker-read`;
 - forward defect lists to the code worker word for word instead of rewriting them;
 - write specs from the template with no additions;

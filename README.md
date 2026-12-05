@@ -12,7 +12,7 @@ The agent talks to you in the language you write in: questions, options, progres
 2. It checks which vendors are available and how much of their limits is left.
 3. It offers three or four line-ups of models and efforts, the recommended one first, each with an approximate duration and limit cost. Nothing starts until you choose.
 4. It creates the `feature/<name>` child worktree through the `feature-flow` skill and runs the stages one after another as separate Orca workers. The workers are visible in the Orca sidebar, and the main chat stays short.
-5. Along the way it posts a progress line: the stages, the time left, the finish time.
+5. Along the way it posts a progress list: one item per stage with its state and time, then the time left and the finish time.
 6. Acceptance findings go back to the worker that wrote the code, then acceptance rechecks.
 7. After the `accepted` verdict the coordinator closes the feature through `feature-flow` and reports the cost: time, tokens, and percent of the limits per stage.
 

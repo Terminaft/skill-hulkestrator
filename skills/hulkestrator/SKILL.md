@@ -11,7 +11,7 @@ Use this skill only when the user named it in their message: the full name, or t
 
 ## Language
 
-Talk to the user in the language they write in. Work it out from their messages in this conversation and switch when they switch. This covers everything the user reads: questions, option labels and badges, progress lines, stage reports, the usage report.
+Talk to the user in the language they write in. Work it out from their messages in this conversation and switch when they switch. This covers everything the user reads: questions, option labels and badges, progress lists, stage reports, the usage report.
 
 The quoted questions, labels, and examples in this skill are written in English to show the meaning. Say them in the user's language. Read the user's own instructions by meaning in any language: a complexity, "the plan is ready", "keep the plan".
 
@@ -24,7 +24,7 @@ Keep in English everything that is not addressed to the user: commands, file and
 3. Check which vendors can be used right now: read [availability.md](references/availability.md).
 4. If you believe the task cannot be done well without Claude at `xhigh`, ask for permission first (see "Effort").
 5. Offer the line-ups with estimates and wait for the user's choice: read [lineups.md](references/lineups.md).
-6. Create the child worktree and run the stages, following [run.md](references/run.md) for the checkpoint, progress lines, silent workers, and token economy.
+6. Create the child worktree and run the stages, following [run.md](references/run.md) for the checkpoint, the progress list, silent workers, and token economy.
 7. Close the feature through `feature-flow` and give the usage report.
 
 Skip step 5 only when the user's call already names a model and effort for every role.
@@ -160,7 +160,7 @@ Every question to the user is asked in your chat, and the answer is given there.
 
 ## Keep the main chat short
 
-- Post the progress line from [run.md](references/run.md) when a stage ends and on each timer wake: stages in a few words, time left, finish time.
+- Post the progress list from [run.md](references/run.md) when a stage ends and on each timer wake: one item per stage, then the time left and the finish time.
 - Report a finished stage in one or two lines: what was done, the commit, the check result.
 - Do not paste specs, worker output, or diffs into the chat. The user reads those in the worker's own chat.
 - Keep specs and requested reports short: every extra paragraph is paid for by each worker.
