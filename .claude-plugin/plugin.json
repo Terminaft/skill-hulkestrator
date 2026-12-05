@@ -1,6 +1,6 @@
 {
   "name": "hulkestrator",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "description": "Explicit-only Orca orchestration: plan, code, tests and acceptance run as visible workers, with a choice of model and effort line-ups.",
   "author": {
     "name": "Terminaft"

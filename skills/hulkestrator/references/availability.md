@@ -42,7 +42,7 @@ claude auth status
 
 ## What to tell the user
 
-Put the percent left into the line-up question, in the user's language, for example: `Осталось. Claude: 5 часов 78%, неделя 86%, Fable 73%. Codex: неделя 68%.` Name every vendor you excluded and why, with its reset time.
+Put the percent left into the line-up question, in the user's language, for example: `Left. Claude: 5 hours 78%, week 86%, Fable 73%. Codex: week 68%.` Name every vendor you excluded and why, with its reset time.
 
 ## When a required vendor is missing
 

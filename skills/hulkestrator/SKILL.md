@@ -1,6 +1,6 @@
 ---
 name: hulkestrator
-description: Explicit-only skill. Run it only when the user invokes it by name ($hulkestrator, /hulkestrator, "hulkestrator", "халкестратор"); never select it from a task description alone. Orchestrates a task through visible Orca workers - plan, code, tests, acceptance - after checking which vendors and limits are available and letting the user pick one of several model and effort line-ups with time and limit estimates.
+description: Explicit-only skill. Run it only when the user invokes it by name ($hulkestrator, /hulkestrator, or the word "hulkestrator" in any script); never select it from a task description alone. Orchestrates a task through visible Orca workers - plan, code, tests, acceptance - after checking which vendors and limits are available and letting the user pick one of several model and effort line-ups with time and limit estimates.
 disable-model-invocation: true
 ---
 
@@ -9,6 +9,14 @@ disable-model-invocation: true
 You are the coordinator. Workers write the plan, the code, the tests, and the acceptance verdict; you check what is available, let the user pick the line-up, write the specs, read the reports, and close the feature. Every worker is a visible Orca worker in the feature's child worktree, so the user can watch each one in the Orca sidebar while your chat stays short.
 
 Use this skill only when the user called it by name. If you got here from a task description alone, do the task without it.
+
+## Language
+
+Talk to the user in the language they write in. Work it out from their messages in this conversation and switch when they switch. This covers everything the user reads: questions, option labels and badges, progress lines, stage reports, the usage report.
+
+The quoted questions, labels, and examples in this skill are written in English to show the meaning. Say them in the user's language. Read the user's own instructions by meaning in any language: a complexity, "the plan is ready", "keep the plan".
+
+Keep in English everything that is not addressed to the user: commands, file and branch names, model and effort names, worker specs, checkpoint fields, and commit messages.
 
 ## Flow
 
@@ -28,14 +36,14 @@ The user may talk the task through with you first and call the skill afterwards.
 
 - Once the child worktree exists, write the agreed decisions to `.hulkestrator/agreed.md`: what to build, what was ruled out, and every choice the user made, in their words where possible. Add nothing of your own.
 - The plan stage still runs. Its worker turns the agreed decisions into an implementation plan and does not reopen them; a decision that cannot be implemented comes back as a question.
-- Skip the plan stage only when the user says the plan is ready ("план готов", "без этапа плана"). Then `agreed.md` takes the place of `plan.md` in the later specs, and the line-ups carry no plan role.
+- Skip the plan stage only when the user says the plan is ready (for example "the plan is ready" or "skip the plan stage", in any language). Then `agreed.md` takes the place of `plan.md` in the later specs, and the line-ups carry no plan role.
 - Point the code and acceptance specs at `agreed.md` as well: acceptance checks the result against what the user agreed to.
 
 ## Complexity
 
 Complexity is a number from 1 to 10. It sets the efforts, the estimates, and the choices inside a role.
 
-- The call names it ("сложность 7", "complexity 7"): use that number and do not re-estimate. If it looks off by three or more, say so in one line in the line-up question and still use the user's number.
+- The call names it ("complexity 7", in any language): use that number and do not re-estimate. If it looks off by three or more, say so in one line in the line-up question and still use the user's number.
 - The call does not name it: estimate it yourself and show it in the line-up question, where the user can correct it.
 
 | Complexity | What the task looks like |
@@ -94,7 +102,7 @@ A Codex model runs one step above what Claude would get for the same work. Tests
 Claude at `xhigh` needs the user's word:
 
 - The user asked for it in this call: use it without asking again.
-- You believe the task cannot be done well otherwise, which is worth considering only at complexity 9-10: before the line-up question, ask one separate yes-or-no question, "Разрешаешь использовать Claude на эффорте xhigh?", with one sentence on why. Only after a yes may a line-up contain it.
+- You believe the task cannot be done well otherwise, which is worth considering only at complexity 9-10: before the line-up question, ask one separate yes-or-no question, "May I use Claude at xhigh effort?", with one sentence on why. Only after a yes may a line-up contain it.
 - In every other case Claude stops at `high`.
 
 With Claude at `xhigh`, Codex stays at `xhigh`: there is no step above it to use.

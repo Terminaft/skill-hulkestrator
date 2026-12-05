@@ -35,10 +35,10 @@ A worker that gives no feedback for 15 minutes gets a ping. Feedback is any mess
 
 ## Progress line
 
-Post one line when a stage ends and on each timer wake:
+Post one line when a stage ends and on each timer wake, in the user's language:
 
 ```text
-план ✓ · код ✓ · тесты ⏳ 12 мин · приёмка — осталось ≈35 мин, финиш ≈03:40
+plan ✓ · code ✓ · tests ⏳ 12 min · acceptance — ≈35 min left, done by ≈03:40
 ```
 
 - Name every stage of the run in order with its mark: done, running with minutes so far, or waiting.
@@ -76,15 +76,15 @@ When the run ends, successfully or not, report what it cost. Do this before the 
 HULK usage --worktree <childPath> --since <run start, ISO>
 ```
 
-The command lists every agent session that ran in the worktree with its model and token totals. Match sessions to stages by model and time. Take the limit cost of a stage from the checkpoint: percent left before it minus percent left after. Other chats on the same account spend the same limit, so call these numbers approximate.
+The command lists every agent session that ran in the worktree with its model and token totals. Match sessions to stages by model and time. Take the limit cost of a stage from the checkpoint: percent left before it minus percent left after. Other chats on the same account spend the same limit, so call these numbers approximate. Write the table in the user's language.
 
 ```text
-| Этап    | Модель       | Время  | Токены | Лимит                    |
-| план    | Opus high    | 9 мин  | 0,4 млн | Claude: 5 ч −3%, неделя −1% |
-| код     | sol xhigh    | 48 мин | 9,1 млн | Codex: неделя −3%        |
-| тесты   | sol high     | 21 мин | 3,2 млн | Codex: неделя −1%        |
-| приёмка | astra high   | 14 мин | 2,0 млн | Codex: неделя −1%        |
-| Итого   |              | 1 ч 32 мин | 14,7 млн | Claude: 5 ч −3%. Codex: неделя −5% |
+| Stage      | Model      | Time       | Tokens | Limit                         |
+| plan       | Opus high  | 9 min      | 0.4 M  | Claude: 5 h −3%, week −1%     |
+| code       | sol xhigh  | 48 min     | 9.1 M  | Codex: week −3%               |
+| tests      | sol high   | 21 min     | 3.2 M  | Codex: week −1%               |
+| acceptance | astra high | 14 min     | 2.0 M  | Codex: week −1%               |
+| Total      |            | 1 h 32 min | 14.7 M | Claude: 5 h −3%. Codex: week −5% |
 ```
 
 Add the number of fix rounds and the percent left now. Then write one history record per stage:
