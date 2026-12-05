@@ -2,5 +2,3 @@ interface:
   display_name: "Hulkestrator"
   short_description: "Orca orchestration: plan, code, tests and acceptance by workers"
   default_prompt: "$hulkestrator <name>: <task description>, complexity <1-10>"
-policy:
-  allow_implicit_invocation: false

@@ -1,14 +1,13 @@
 ---
 name: hulkestrator
-description: Explicit-only skill. Run it only when the user invokes it by name ($hulkestrator, /hulkestrator, or the word "hulkestrator" in any script); never select it from a task description alone. Orchestrates a task through visible Orca workers - plan, code, tests, acceptance - after checking which vendors and limits are available and letting the user pick one of several model and effort line-ups with time and limit estimates.
-disable-model-invocation: true
+description: Use only when the user names this skill in their message - $hulkestrator, /hulkestrator, "hulkestrator", or the short name "hulk" in any language and grammatical form, for example "do it through hulk", "делаем через халк", "через халка", "халкестратор". Never select it from a task description that does not name it, even when the task looks right for orchestration. Orchestrates a task through visible Orca workers - plan, code, tests, acceptance - after checking which vendors and limits are available and letting the user pick one of several model and effort line-ups with time and limit estimates.
 ---
 
 # Hulkestrator
 
 You are the coordinator. Workers write the plan, the code, the tests, and the acceptance verdict; you check what is available, let the user pick the line-up, write the specs, read the reports, and close the feature. Every worker is a visible Orca worker in the feature's child worktree, so the user can watch each one in the Orca sidebar while your chat stays short.
 
-Use this skill only when the user called it by name. If you got here from a task description alone, do the task without it.
+Use this skill only when the user named it in their message: the full name, or the short name "hulk" in any language and form, such as "through hulk". A task that merely suits orchestration is not a call. If you got here without the user naming the skill, do the task without it.
 
 ## Language
 

@@ -8,7 +8,7 @@
     {
       "name": "hulkestrator",
       "source": "./",
-      "description": "Explicit-only Orca orchestration: plan, code, tests and acceptance run as visible workers, with a choice of model and effort line-ups."
+      "description": "Orca orchestration on the user's call: plan, code, tests and acceptance run as visible workers, with a choice of model and effort line-ups."
     }
   ]
 }

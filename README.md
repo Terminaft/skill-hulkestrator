@@ -2,7 +2,7 @@
 
 A skill for Codex and Claude Code: the agent becomes a coordinator and hands the task to Orca workers by role — plan, code, tests, acceptance. The name is "Hulk" plus "orchestrator".
 
-The skill runs only when the user calls it by name. The agent never picks it from a task description.
+The skill runs only when you name it. Its full name works, and so does the short name "hulk" in any language and form: "do it through hulk", "делаем через халк", "через халка". The agent never picks it from a task description that does not name it.
 
 The agent talks to you in the language you write in: questions, options, progress, and reports. Commands, worker specs, and commits stay in English.
 
@@ -125,7 +125,7 @@ git clone https://github.com/Terminaft/skill-hulkestrator.git ~/Projects/Skills/
 ln -s ~/Projects/Skills/hulkestrator/skills/hulkestrator ~/.agents/skills/hulkestrator
 ```
 
-`~/.agents/skills` is Orca's shared skills folder, and Codex reads it too. Call: `$hulkestrator <name>: <task>, complexity 7`. The complexity is optional.
+`~/.agents/skills` is Orca's shared skills folder, and Codex reads it too. Call: `$hulkestrator <name>: <task>, complexity 7`, or simply name it in the message: "<task>, do it through hulk". The complexity is optional.
 
 ### Claude Code
 
@@ -134,7 +134,7 @@ ln -s ~/Projects/Skills/hulkestrator/skills/hulkestrator ~/.agents/skills/hulkes
 /plugin install hulkestrator@hulkestrator
 ```
 
-Call: `/hulkestrator:hulkestrator <name>: <task>, complexity 7`.
+Call: `/hulkestrator:hulkestrator <name>: <task>, complexity 7`, or simply name it in the message: "<task>, do it through hulk".
 
 ## Updating
 
